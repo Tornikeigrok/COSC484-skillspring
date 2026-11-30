@@ -41,7 +41,7 @@ export default function CreateTaskPage({ revise }: { revise?: CompanyTask }) {
   const { mutate: reviseTask, isPending: revising } = useReviseTask();
   const isPending = posting || revising;
 
-  const { register, control, handleSubmit, setValue, setError, formState: { errors }} = useForm({
+  const { register, control, handleSubmit, setValue, formState: { errors }} = useForm({
     resolver: zodResolver(createTaskSchema),
     shouldFocusError: false,
     // the zip can't be pre-filled (browsers don't allow it), the company uploads the corrected one

@@ -38,9 +38,9 @@ export default function DiscoverPage() {
     FILTER_KEYS.map((key) => [key, list(params.get(PARAM[key]))]),
   ) as Record<FilterKey, string[]>;
   const sortParam = params.get(PARAM.sort) || '';
-  const sort: TaskSort = sortParam in TASK_SORTS ? (sortParam as TaskSort) : 'recent';
+  const sort: TaskSort = Object.hasOwn(TASK_SORTS, sortParam) ? (sortParam as TaskSort) : 'recent';
   const tabParam = params.get(PARAM.tab) || '';
-  const tab: TaskTab = tabParam in TASK_TABS ? (tabParam as TaskTab) : 'all';
+  const tab: TaskTab = Object.hasOwn(TASK_TABS, tabParam) ? (tabParam as TaskTab) : 'all';
 
   const { data: allTasks = [], isPending, isError, error: loadError, refetch } = useGetAllTasks();
   const filtered = filterTasks(allTasks, {
@@ -48,8 +48,8 @@ export default function DiscoverPage() {
     types: filters.type,
     difficulties: filters.difficulty,
     sort,
+    technologies: filters.tech,
   });
-  // ponytail: filters.tech is only kept in the URL until the server filters by tech stack;
   const tasks = filtered.filter(TASK_TABS[tab].match);
 
   // ⌘K / Ctrl+K jumps to search

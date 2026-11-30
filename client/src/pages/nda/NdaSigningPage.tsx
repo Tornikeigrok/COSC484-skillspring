@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 // Login entry from the NDA email: signed-in users go straight to ?next=
 export default function NdaSigningPage() {
   const { data: user, isError, isPending } = useAuthenticateUser();
-  const logout = useLogout();
+  const { mutate: logout } = useLogout();
   const [params] = useSearchParams();
   const queryClient = useQueryClient();
 
@@ -17,7 +17,7 @@ export default function NdaSigningPage() {
 
   useEffect(() => {
     if (company) {
-      logout.mutate(undefined, 
+      logout(undefined, 
         { onSuccess: () => {
           queryClient.clear();
         }, 
@@ -27,7 +27,7 @@ export default function NdaSigningPage() {
       }
       );
     }
-  }, [user, isError, isPending]);
+  }, [company, logout, queryClient]);
 
   if (isPending) return <Loading />;
   if (isError || company) return <AuthPage studentNda />;

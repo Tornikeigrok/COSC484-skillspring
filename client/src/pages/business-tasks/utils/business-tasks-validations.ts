@@ -41,7 +41,7 @@ const taskFields = {
            try {
             const tooBig = await oversizedFile(zip);
             if (tooBig.length) ctx.addIssue({ code: 'custom', message: `${tooBig.join(', ')} is larger than 10 MB` });
-           } catch (err) {
+           } catch {
              ctx.addIssue({ code: 'custom', message: 'not a valid zip file' });
            }
         }),

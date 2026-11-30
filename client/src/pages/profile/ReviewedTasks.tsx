@@ -53,7 +53,7 @@ export function ReviewedTasks({
               <dd>{reviews.length}</dd>
             </div>
             <div>
-              <dt>Acceptance</dt>
+              <dt>Review acceptance</dt>
               <dd>{Math.round((accepted / reviews.length) * 100)}%</dd>
             </div>
             <div>
@@ -80,7 +80,7 @@ function ReviewCard({ item, showFeedback }: { item: ReviewedItem; showFeedback: 
   const review = item.Review;
   const scores = values(review);
   const accepted = review.status === 'accept';
-  const company = Task?.Company.name ?? review.Company?.name;
+  const company = Task?.Company?.name ?? review.Company?.name;
   const website = review.Company?.website;
   const best = scores.indexOf(Math.max(...scores));
   const worst = scores.indexOf(Math.min(...scores));
@@ -122,7 +122,7 @@ function ReviewCard({ item, showFeedback }: { item: ReviewedItem; showFeedback: 
             </p>
           </div>
           <span className={styles.status} data-accepted={accepted}>
-            {accepted ? 'Accepted' : 'Not accepted'}
+            {accepted ? 'Accepted' : review.status === 'request_changes' ? 'Changes requested' : review.status === 'reject' ? 'Rejected' : 'Reviewed'}
           </span>
         </div>
 

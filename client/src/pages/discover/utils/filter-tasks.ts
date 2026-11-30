@@ -8,24 +8,31 @@ export interface TaskFilters {
   types: string[];
   difficulties: string[];
   sort: TaskSort;
+  technologies?: string[];
 }
 
 // Client-side search, type/difficulty filters and sort over the tasks GET /api/tasks returned.
 export function filterTasks(
   tasks: AvailableTask[],
-  { q, types, difficulties, sort }: TaskFilters,
+  { q, types, difficulties, sort, technologies = [] }: TaskFilters,
 ): AvailableTask[] {
-  const needle = q.toLowerCase();
+  const needle = q.trim().toLowerCase();
+  // The API has no structured technology field; match keyword mentions in task text.
+  const techPatterns = technologies.filter((term) => term.trim()).map((term) => {
+    const escaped = term.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?=$|[^a-z0-9])', 'i');
+  });
   const rank = (task: AvailableTask) => DIFFICULTIES.indexOf(task.difficulty);
   // tasks without an estimate sort last under "shortest first"
   const hours = (task: AvailableTask) => task.estimated_hours ?? Infinity;
   return tasks
     .filter((task) => !types.length || types.includes(task.task_type))
     .filter((task) => !difficulties.length || difficulties.includes(task.difficulty))
+    .filter((task) => !techPatterns.length || techPatterns.some((pattern) => pattern.test(`${task.title} ${task.description}`)))
     .filter(
       (task) =>
         !needle ||
-        [task.title, task.description, task.Company.name].some((text) =>
+        [task.title, task.description, task.Company?.name ?? ''].some((text) =>
           text.toLowerCase().includes(needle),
         ),
     )

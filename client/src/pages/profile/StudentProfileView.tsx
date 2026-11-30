@@ -92,12 +92,12 @@ export function StudentProfileView({ student }: { student: NonNullable<ViewedStu
           </p>
         </div>
         <div className={styles.actions}>
-          {/* ponytail: no messaging feature yet, wire onClick when it exists */}
-          <button type="button" className={buttonClass('dark')}>
+          {/* Messaging has no backend yet. Do not offer a dead action. */}
+          <button type="button" className={buttonClass('dark')} disabled title="Messaging is not available yet">
             <svg {...ICON}>
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
             </svg>
-            Send Message
+            Messaging unavailable
           </button>
           {student.github_url && (
             <a className={buttonClass('secondary')} href={student.github_url} target="_blank" rel="noreferrer">

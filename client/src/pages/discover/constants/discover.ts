@@ -33,7 +33,7 @@ export const PARAM = {
 export const FILTER_KEYS = ['type', 'difficulty', 'tech'] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
-// tech filter options; the server will match these against task tech stacks
+// Technology keywords match task title and description until structured tags exist.
 export const TECHNOLOGIES = [
   'React',
   'TypeScript',

@@ -20,6 +20,7 @@ import { CompanyProfileView } from './CompanyProfileView';
 import { StudentProfileView } from './StudentProfileView';
 import { useViewStudent, useViewedTasks } from './hooks';
 import { ReviewedTasks } from './ReviewedTasks';
+import { ProposalHistory } from './ProposalHistory';
 
 export default function ProfilePage() {
   const { id } = useParams(); // student_id when a company views a student
@@ -86,6 +87,7 @@ export default function ProfilePage() {
               </a>
             )}
           </Card>
+          {own && student && <ProposalHistory />}
           {student && (
             <ReviewedTasks
               reviews={reviewed.data}

@@ -554,9 +554,9 @@ export default function ManageTaskPage() {
         onOpenChange={setCloseOpen}
         trigger={<span hidden />}
         title="Close this task?"
-        description="This stops new proposals and rejects the pending proposals. You can post a new task later."
+        description="Closing tasks is not available yet. This action requires server support; no changes have been made to this task."
       >
-        <Button variant="danger">Confirm close</Button>
+        <Button variant="danger" disabled>Confirm close</Button>
       </ConfirmDialog>
     </>
   );

@@ -64,6 +64,7 @@ function Illustration({ reducedMotion }: { reducedMotion: boolean }) {
     entered: typeof IntersectionObserver === 'undefined',
     visible: typeof IntersectionObserver === 'undefined',
   }));
+  const [paused, setPaused] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const onLoad = useCallback(() => setLoaded(true), []);
@@ -88,7 +89,7 @@ function Illustration({ reducedMotion }: { reducedMotion: boolean }) {
   }, []);
 
   const enabled = viewport.entered && !reducedMotion && !failed;
-  const playing = viewport.visible && !hidden;
+  const playing = viewport.visible && !hidden && !paused;
   const showAnimation = enabled && loaded;
 
   return (
@@ -109,6 +110,14 @@ function Illustration({ reducedMotion }: { reducedMotion: boolean }) {
           </AnimationBoundary>
         )}
       </div>
+      {showAnimation && (
+        <figcaption className={styles.caption}>
+          <span>Learn. Build. Grow.</span>
+          <button type="button" className={styles.control} onClick={() => setPaused((value) => !value)}>
+            {paused ? 'Play animation' : 'Pause animation'}
+          </button>
+        </figcaption>
+      )}
     </figure>
   );
 }

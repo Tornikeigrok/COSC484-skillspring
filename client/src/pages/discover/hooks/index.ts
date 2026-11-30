@@ -21,7 +21,7 @@ export interface AvailableTask {
 export function useGetAllTasks() {
   return useQuery({
     queryKey: ['student-available-tasks'],
-    queryFn: () => apiRequest<AvailableTask[]>('/api/tasks/', 'GET'),
+    queryFn: () => apiRequest<AvailableTask[]>('/api/tasks', 'GET'),
   });
 }
 

@@ -23,11 +23,11 @@ app.use(express.json());
 app.set('trust proxy', 1); 
 
 // Wiring up all the routes/endpoints
-const authRoutes = require('../server/routes/authRoutes');
-const studentRoutes = require('../server/routes/studentRoutes');
-const companyRoutes = require('../server/routes/companyRoutes');
-const taskRoutes = require('../server/routes/taskRoutes');
-const proposalRoutes = require('../server/routes/proposalRoutes');
+const authRoutes = require('./routes/authRoutes');
+const studentRoutes = require('./routes/studentRoutes');
+const companyRoutes = require('./routes/companyRoutes');
+const taskRoutes = require('./routes/taskRoutes');
+const proposalRoutes = require('./routes/proposalRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);

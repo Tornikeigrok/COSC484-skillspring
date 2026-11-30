@@ -43,7 +43,7 @@ export default function SelectedTask() {
   const facts = [
     ['Type', TASK_TYPE_LABELS[task.task_type]?.label ?? task.task_type],
     ['Difficulty', DIFFICULTY_LABELS[task.difficulty] ?? task.difficulty],
-    ['Estimate', task.estimated_hours != null ? formatEstimate(task.estimated_hours) : '—'],
+    ['Estimate', task.estimated_hours !== null && task.estimated_hours !== undefined ? formatEstimate(task.estimated_hours) : '—'],
     ['Your estimate', formatEstimate(proposal.proposed_hours)],
     ['Due', task.deadline ? new Date(task.deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—'],
   ];

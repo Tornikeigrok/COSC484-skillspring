@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) => {
         Task.belongsTo(models.Company, { foreignKey: 'company_id' });
         Task.hasOne(models.TaskAsset, { foreignKey: 'task_id' });
         Task.hasMany(models.Proposal, { foreignKey: 'task_id' });
+        Task.hasOne(models.Assignment, { foreignKey: 'task_id' });
     }
   }
   Task.init({

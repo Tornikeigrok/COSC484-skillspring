@@ -28,12 +28,18 @@ const studentRoutes = require('./routes/studentRoutes');
 const companyRoutes = require('./routes/companyRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const proposalRoutes = require('./routes/proposalRoutes');
+const publicStudentRoutes = require('./routes/publicStudentRoutes');
+const assignmentRoutes = require('./routes/assignmentRoutes');
+const submissionRoutes = require('./routes/submissionRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/company', companyRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/proposals', proposalRoutes);
+app.use('/api/students', publicStudentRoutes);
+app.use('/api/assignments', assignmentRoutes);
+app.use('/api/submissions', submissionRoutes);
 
 
 if (require.main === module) {

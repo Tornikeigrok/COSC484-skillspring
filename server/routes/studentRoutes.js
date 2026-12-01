@@ -64,6 +64,16 @@ router.post('/resend-verification', verificationLimiter, createHandler(
     studentController.resendVerification,
 ));
 
+router.get('/proposals', createHandler(
+    (req) => ({ userId: req.user.userId }),
+    studentController.myProposals,
+));
+
+router.get('/assignments', createHandler(
+    (req) => ({ userId: req.user.userId }),
+    studentController.myAssignments,
+));
+
 router.get('/reviewed-tasks', createHandler(
     (req) => ({ userId: req.user.userId }),
     studentController.reviewedTasks,

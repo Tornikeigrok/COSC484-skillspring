@@ -8,6 +8,8 @@ module.exports = (sequelize, DataTypes) => {
       Student.belongsTo(models.User, { foreignKey: 'user_id' });
       Student.hasMany(models.Proposal, { foreignKey: 'student_id' });
       Student.hasMany(models.Submission, { foreignKey: 'student_id' });
+      Student.hasMany(models.Assignment, { foreignKey: 'student_id' });
+      Student.hasMany(models.Rating, { foreignKey: 'student_id' });
     }
   }
   Student.init({

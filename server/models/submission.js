@@ -21,7 +21,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     submission_zip_path: {
       type: DataTypes.TEXT,
-      allowNull: false,
+      allowNull: true, // null when the student submitted a GitHub URL only
     },
     github_url: {
       type: DataTypes.TEXT,

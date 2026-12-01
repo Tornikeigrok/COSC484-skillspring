@@ -82,7 +82,20 @@ const submitTaskLimiter = rateLimit({
     message: { message: 'Too many submissions, try again later' },
 });
 
+// Each uploaded asset is scanned and sent to AI review, same as a new task
+const taskAssetLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    passOnStoreError: false,
+    store: openRedisStore('task-asset'),
+    keyGenerator: (req) => String(req.user.userId), // per user
+    message: { message: 'Too many file uploads, try again later' },
+});
+
 module.exports = {
+    taskAssetLimiter,
     submitTaskLimiter,
     passwordResetLimiter,
     registerRateLimiter,

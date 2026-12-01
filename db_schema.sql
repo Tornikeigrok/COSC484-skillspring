@@ -18,7 +18,7 @@ CREATE TYPE task_status AS ENUM (
 
 CREATE TYPE task_type AS ENUM ('ui', 'api', 'data', 'component', 'script', 'poc');
 
-CREATE TYPE proposal_status AS ENUM ('pending', 'accepted', 'rejected');
+CREATE TYPE proposal_status AS ENUM ('pending', 'accepted', 'rejected', 'withdrawn');
 
 CREATE TYPE review_status AS ENUM ('approved', 'changes_requested', 'rejected');
 
@@ -175,7 +175,7 @@ CREATE TABLE submissions (
     id SERIAL PRIMARY KEY,
     assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
     student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-    submission_zip_path TEXT NOT NULL,
+    submission_zip_path TEXT,          -- NULL when the student submitted a GitHub URL only
     github_url TEXT,
     notes TEXT,
     submitted_at TIMESTAMPTZ DEFAULT NOW()

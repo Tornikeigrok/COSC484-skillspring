@@ -231,20 +231,22 @@
 
   .navOpen {
     position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
+    top: calc(100% + 8px);
+    right: 18px;
+    width: 220px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px 18px 18px;
-    border-bottom: 1px solid #e1e6f0;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid #e1e6f0;
+    border-radius: 14px;
     background: var(--color-surface);
     box-shadow: 0 10px 30px #15223b22;
   }
 
   .navOpen .navLink {
-    padding: 12px;
+    padding: 10px 12px;
+    font-size: 15px;
     border-bottom: 0;
     border-radius: 10px;
   }

@@ -232,7 +232,7 @@ function ProposalRow({ proposal: p }: { proposal: MyProposal }) {
             <Svg d={ICONS.lock} size={14} />
             Sign NDA to start
           </span>
-          <p className={styles.lockedNote}>Check your email for the NDA signing link.</p>
+          <p className={styles.lockedNote}>Check your email (including junk/spam) for the NDA signing link.</p>
         </div>
       ) : (
         <Link to={`/tasks/${task.id}`} className={styles.go} aria-label={`Open ${task.title}`}>

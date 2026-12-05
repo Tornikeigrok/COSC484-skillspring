@@ -7,6 +7,8 @@ import { formatEstimate, initials } from '../../utils/task-display';
 import styles from './TaskDetailPage.module.css';
 import { useGetTaskDetails } from './hooks';
 import { useCurrentUser } from '../home/hooks/use-profile';
+import { useMyProposals } from '../proposal/hooks';
+import type { ApiError } from '../../lib/api-request';
 
 const ICON = {
   width: 20,
@@ -28,8 +30,24 @@ export default function TaskDetailPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Details');
   const [saved, setSaved] = useState(false);
   const { data: user } = useCurrentUser();
+  const { data: myProposals } = useMyProposals();
+
+  // Selected students can't open the task here until they sign the NDA from the emailed link
+  const awaitingNda = myProposals?.find(
+    (p) => p.Task.id === Number(id) && p.status === 'accepted' && !p.nda_signed,
+  );
 
   if (isPending) return <Loading />;
+  if ((error as ApiError | null)?.status === 403 && awaitingNda) {
+    return (
+      <ErrorMessage
+        error={new Error(
+          "You've been selected for this task! Before you can open it, sign the NDA. " +
+            'We emailed you a signing link. Check your inbox, and your junk or spam folder too.',
+        )}
+      />
+    );
+  }
   if (error) return <ErrorMessage error={error} retry={refetch} />;
 
   const company = task.Company;

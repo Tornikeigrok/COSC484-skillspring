@@ -49,14 +49,14 @@ export default function VerificationPage() {
 
   const [universityPicker, setUniversityPicker] = useState('');
   const debouncedUni = useDebounce(universityPicker, 700);
-  const { mutate: data, data: mutateData, isSuccess, isPending, isError } = useUniversityMatches();
+  const { mutate: data, data: mutateData, isSuccess, isPending } = useUniversityMatches();
 
   useEffect(() => {
     if (debouncedUni && debouncedUni.length >= 3) {
       // Make the API fetch only if the value changes
       data(debouncedUni);
     }
-  }, [debouncedUni]);
+  }, [debouncedUni, data]);
 
   const [gradYear, setGradYear] = useState('');
   const [bioLength, setBioLength] = useState(0);
@@ -216,7 +216,11 @@ export default function VerificationPage() {
                     value={gradYear}
                     onValueChange={(year) => {
                       setGradYear(year);
-                      setErrors(({ gradYear: _, ...rest }) => rest);
+                      setErrors((previous) => {
+                        const next = { ...previous };
+                        delete next.gradYear;
+                        return next;
+                      });
                     }}
                   >
                     {GRAD_YEARS.map((year) => (

@@ -185,3 +185,17 @@ test('a renderer failure leaves the static fallback', async () => {
   await waitFor(() => expect(screen.queryByTestId('lottie-player')).not.toBeInTheDocument());
   expect(container.querySelector('img')).not.toBeNull();
 });
+
+
+test('visitor can pause and resume the hero animation', async () => {
+  reduced = false;
+  render(<HeroAnimation />);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole('button', { name: 'Pause animation' }));
+  expect(player.props?.playing).toBe(false);
+  act(() => visibilityChange(false));
+  act(() => visibilityChange(true));
+  expect(player.props?.playing).toBe(false);
+  await user.click(screen.getByRole('button', { name: 'Play animation' }));
+  expect(player.props?.playing).toBe(true);
+});

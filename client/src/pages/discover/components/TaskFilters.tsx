@@ -25,7 +25,7 @@ const GROUPS: { key: FilterKey; title: string; options: (readonly [string, strin
   },
   {
     key: 'tech',
-    title: 'Technologies',
+    title: 'Technology keywords',
     options: TECHNOLOGIES.map((t) => [t, t] as const),
   },
 ];
@@ -74,6 +74,7 @@ export function TaskFilters({ selected, onToggle, onClear }: Props) {
                 <Svg d={ICONS.chevronDown} size={14} className={styles.filterChevron} />
               </summary>
 
+              {isTech && <p className={styles.noTech}>Matches mentions in task titles and descriptions.</p>}
               {isTech && (
                 <label className={styles.techSearch}>
                   <Svg d={ICONS.search} size={14} />

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button, Field, Textarea } from '../../components/ui';
 import { Icon } from '../business-tasks/components/Icon';
 import { FORM_ICONS } from '../business-tasks/constants/create-task';
@@ -38,7 +37,6 @@ function zipError(file: File) {
 
 export default function SubmitWorkPage() {
   const { taskId } = useParams();
-  const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState('');
@@ -60,7 +58,7 @@ export default function SubmitWorkPage() {
 
   const { mutate: submitTask, isPending: submitting } = useSubmitTask(taskId);
 
-  const { register, handleSubmit, setValue, formState: { errors }} = useForm({
+  const { register, handleSubmit, setValue } = useForm({
     resolver: zodResolver(submissionSchema),
   });
 

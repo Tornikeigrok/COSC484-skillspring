@@ -7,6 +7,16 @@ module.exports = {
             input.userId, input.taskId, input.approach, input.est_hrs, input.questions
         );
     },
+    taskProposals: async (input) => {
+        return await proposalService.taskProposals(input.userId, input.taskId);
+    },
+    updateProposal: async (input) => {
+        const { userId, proposalId, ...fields } = input;
+        return await proposalService.updateProposal(userId, proposalId, fields);
+    },
+    acceptProposal: async (input) => {
+        return await proposalService.acceptProposal(input.userId, input.proposalId);
+    },
     myProposals: async (input) => {
         return await proposalService.myProposals(input.userId);
     },

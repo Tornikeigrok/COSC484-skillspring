@@ -69,5 +69,27 @@ router.get('/my-work', createHandler(
     proposalController.displayStudentWork,
 ));
 
+router.patch('/:id', roleMiddleware(ROLE.STUDENT), createHandler(
+    (req) => {
+        const body = req.body || {};
+        return {
+            userId: req.user.userId,
+            proposalId: req.params.id,
+            status: body.status,
+            approach: body.approach,
+            est_hrs: body.est_hrs,
+            questions: body.questions,
+        };
+    },
+    proposalController.updateProposal,
+));
+
+router.post('/:id/accept', roleMiddleware(ROLE.COMPANY), createHandler(
+    (req) => ({
+        userId: req.user.userId,
+        proposalId: req.params.id,
+    }),
+    proposalController.acceptProposal,
+));
 
 module.exports = router;

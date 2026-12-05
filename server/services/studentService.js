@@ -1,6 +1,8 @@
-const { User, Student, Submission, Review, Proposal, Task, Company, sequelize } = require('../models');
+const { User, Student, Submission, Review, Proposal, Task, Company, Assignment, Rating, sequelize } = require('../models');
 const { BadRequestError, ConflictError, UnauthorizedError, NotFoundError } = require('../utils/httpExceptions');
 const { REVIEW_VERDICT, REVIEW_CRITERIA } = require('../constants/reviewConstants');
+const { PROPOSAL_STATUS } = require('../constants/proposalConstants');
+const { parseTaskId } = require('../utils/taskUtils');
 const u = require('../us_universities.json');
 const { validateEmail, validatePassword } = require('../utils/authUtils');
 const bcrypt = require('bcrypt');
@@ -218,5 +220,107 @@ module.exports = {
         });
 
         return { data: submissions };
+    },
+
+    // Tasks this student was selected for, newest first. The task description is left out on purpose:
+    // it stays behind the NDA, nda_signed tells the client whether the student can open the work yet.
+    studentAssignments: async (userId) => {
+        const student = await Student.findOne({ where: { user_id: userId }, attributes: ['id'] });
+        if (!student) {
+            throw new NotFoundError('Student profile not found');
+        }
+
+        const assignments = await Assignment.findAll({
+            where: { student_id: student.id },
+            attributes: ['id', 'task_id', 'assigned_at', 'deadline'],
+            include: [
+                {
+                    model: Task,
+                    attributes: ['id', 'title', 'task_type', 'difficulty', 'estimated_hours', 'status'],
+                    include: { model: Company, attributes: ['name'] },
+                },
+                { model: Rating, attributes: ['rating', 'comment'] },
+            ],
+            order: [['assigned_at', 'DESC'], ['id', 'DESC']],
+        });
+        if (assignments.length === 0) {
+            return { data: [] };
+        }
+
+        const proposals = await Proposal.findAll({
+            where: {
+                student_id: student.id,
+                status: PROPOSAL_STATUS.ACCEPTED,
+                task_id: assignments.map((a) => a.task_id),
+            },
+            attributes: ['task_id', 'nda_signed'],
+        });
+        const ndaByTask = new Map(proposals.map((p) => [p.task_id, p.nda_signed]));
+
+        return {
+            data: assignments.map((a) => ({ ...a.toJSON(), nda_signed: ndaByTask.get(a.task_id) ?? null })),
+        };
+    },
+
+    // What a company sees about a student: no email. Completed tasks are the ones whose work was approved.
+    publicProfile: async (rawStudentId) => {
+        const studentId = parseTaskId(rawStudentId, 'student');
+
+        const student = await Student.findByPk(studentId, {
+            attributes: ['id', 'bio', 'github_url', 'university', 'graduation_year', 'verification_status', 'skills'],
+            include: { model: User, attributes: ['first_name', 'last_name'] },
+        });
+        if (!student) {
+            throw new NotFoundError('Student not found');
+        }
+
+        const completed = await Submission.findAll({
+            where: { student_id: student.id },
+            attributes: ['id'],
+            include: [
+                {
+                    model: Review,
+                    required: true,
+                    where: { status: REVIEW_VERDICT.ACCEPT },
+                    attributes: ['reviewed_at'],
+                },
+                {
+                    model: Proposal,
+                    required: true,
+                    attributes: ['id'],
+                    include: {
+                        model: Task,
+                        attributes: ['id', 'title', 'task_type', 'difficulty'],
+                        include: { model: Company, attributes: ['name'] },
+                    },
+                },
+            ],
+            order: [[Review, 'reviewed_at', 'DESC']],
+        });
+
+        const ratings = await Rating.findAll({
+            where: { student_id: student.id },
+            attributes: ['id', 'rating', 'comment', 'created_at'],
+            include: { model: Company, attributes: ['name'] },
+            order: [['created_at', 'DESC'], ['id', 'DESC']],
+        });
+        const total = ratings.reduce((sum, r) => sum + r.rating, 0);
+
+        const { User: user, ...profile } = student.toJSON();
+        return {
+            data: {
+                ...profile,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                completed_tasks: completed.map((s) => ({
+                    submission_id: s.id,
+                    completed_at: s.Review.reviewed_at,
+                    task: s.Proposal.Task,
+                })),
+                ratings,
+                rating_count: ratings.length,
+                average_rating: ratings.length ? Math.round((total / ratings.length) * 100) / 100 : null,
+            },
+        };
     },
 }

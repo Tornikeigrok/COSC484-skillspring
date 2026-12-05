@@ -1,4 +1,5 @@
 const studentService = require('../services/studentService');
+const proposalService = require('../services/proposalService');
 
 module.exports = {
     userProfile: async (input) => {
@@ -21,6 +22,15 @@ module.exports = {
     },
     resendVerification: async (input) => {
         return await studentService.resendVerification(input.userId);
+    },
+    myProposals: async (input) => {
+        return await proposalService.myProposals(input.userId);
+    },
+    myAssignments: async (input) => {
+        return await studentService.studentAssignments(input.userId);
+    },
+    publicProfile: async (input) => {
+        return await studentService.publicProfile(input.studentId);
     },
     reviewedTasks: async (input) => {
         return await studentService.acceptedTasks(input.userId);

@@ -29,7 +29,7 @@ import tasks from './BusinessTasksPage.module.css';
 import { Empty } from './components/Empty';
 import { Icon } from './components/Icon';
 import styles from './ManageTaskPage.module.css';
-import { useFetchAllTasks, useTaskDetails, useGetTaskProposals, useSendNda } from './hooks';
+import { useFetchAllTasks, useTaskDetails, useGetTaskProposals, useSendNda, useCloseTask } from './hooks';
 import { useDownloadSubmission, useSubmissionsForTask } from '../assignments/hooks';
 import type { TaskSubmission } from '../assignments/hooks';
 import { LEVELS, REVIEW_SCORES, VERDICT_DISPLAY } from './constants/review';
@@ -56,6 +56,7 @@ export default function ManageTaskPage() {
   const studentSelected = !!assigned;
 
   const { mutate: sendNda, isPending: sendingNda } = useSendNda();
+  const { mutate: closeTask, isPending: closing } = useCloseTask();
 
   // Only an assigned student who signed the NDA can submit, so skip the request before that
   const submissionsQuery = useSubmissionsForTask(
@@ -554,9 +555,15 @@ export default function ManageTaskPage() {
         onOpenChange={setCloseOpen}
         trigger={<span hidden />}
         title="Close this task?"
-        description="Closing tasks is not available yet. This action requires server support; no changes have been made to this task."
+        description="This stops new proposals and rejects the pending proposals. You can post a new task later."
       >
-        <Button variant="danger" disabled>Confirm close</Button>
+        <Button
+          variant="danger"
+          busy={closing}
+          onClick={() => closeTask(task.id, { onSuccess: () => setCloseOpen(false) })}
+        >
+          Confirm close
+        </Button>
       </ConfirmDialog>
     </>
   );

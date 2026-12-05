@@ -1,4 +1,4 @@
-const { sequelize, User, Company, Task, TaskAsset, Student, Proposal, Submission, Review } = require('../models');
+const { sequelize, User, Company, Task, TaskAsset, Student, Proposal, Submission, Review, Assignment } = require('../models');
 const { SUBMISSION_ZIP_STATUS } = require('../constants/submissionConstants');
 const { REVIEW_VERDICT, REVIEW_SCORE_MIN, REVIEW_SCORE_MAX, REVIEW_CRITERIA, MAX_FEEDBACK_LENGTH } = require('../constants/reviewConstants');
 const { NotFoundError, BadRequestError, ForbiddenError, ConflictError, UnauthorizedError } = require('../utils/httpExceptions');
@@ -11,13 +11,12 @@ const crypto = require('crypto');
 const { queueVerificationEmail } = require('../queues/emailQueue');
 const { queueNdaEmail } = require('../queues/ndaQueue');
 const { VERIFICATION_STATUS, verificationCodeFormat } = require('../constants/authConstants');
-const { checkTitle, checkDesc, checkEstHrs, checkDeadline, checkTaskType, checkFileExists, checkDifficulty, parseTaskId, saveZip } =require('../utils/taskUtils');
-const { TASK_STATUS, ASSET_TYPE, TASK_UPLOAD_DIR, AUTOMATION_FAILED, MAX_FILE_SIZE } = require('../constants/taskConstants');
+const { checkTitle, checkDesc, checkEstHrs, checkDeadline, checkTaskType, checkFileExists, checkZipContents, checkDifficulty, parseTaskId, saveZip } =require('../utils/taskUtils');
+const { TASK_STATUS, ASSET_TYPE, TASK_UPLOAD_DIR, AUTOMATION_FAILED } = require('../constants/taskConstants');
 const { PROPOSAL_STATUS } = require('../constants/proposalConstants');
 const path = require('path');
 const fs = require('fs/promises');
 const { queueTaskCheck } = require('../queues/taskQueue');
-const AdmZip = require('adm-zip');
 
 
 async function fetchProfile(userId, options = {}) {
@@ -105,23 +104,6 @@ async function sendEmailVerif(userId, cleanEmail, website, description) {
     await queueVerificationEmail({ data: { email: 'tokoahari@gmail.com' }, code, type: 'company' });
 
     return { data: { verification_email_sent: true }};
-}
-
-// Rejects archives that are not valid zips or that hold a file over the per-file limit
-function checkZipContents(file) {
-    let entries;
-    try {
-        entries = new AdmZip(file.buffer).getEntries();
-    } catch (err) {
-        throw new BadRequestError('File is not a valid zip');
-    }
-
-    for (const entry of entries) {
-        if (entry.isDirectory) continue;
-        if (entry.header.size > MAX_FILE_SIZE) {
-           throw new BadRequestError(`${entry.entryName} is over 10 MB`);
-        }
-    }
 }
 
 // Only the owner can revise, and only a task that automated review rejected
@@ -561,6 +543,10 @@ module.exports = {
         if (!submission) {
             throw new NotFoundError('Submission not found');
         }
+        // A GitHub-URL-only submission has no zip to download
+        if (!submission.submission_zip_path) {
+            throw new NotFoundError('This submission has no zip file');
+        }
 
         return {
             filePath: path.join(TASK_UPLOAD_DIR, submission.submission_zip_path),
@@ -669,7 +655,7 @@ module.exports = {
 
             // Only the selected student's proposal on this task
             const proposal = await Proposal.findOne({
-                where: { task_id: taskId },
+                where: { task_id: taskId, status: PROPOSAL_STATUS.PENDING },
                 include: {
                     model: Student,
                     attributes: [],
@@ -686,6 +672,13 @@ module.exports = {
 
             // Students see it go to in-progress, initially nda is not signed
             await proposal.update({ status: PROPOSAL_STATUS.ACCEPTED, nda_signed: false }, { transaction: t });
+
+            // Same record POST /api/proposals/:id/accept creates, so ratings work for either way of selecting
+            await Assignment.create({
+                task_id: taskId,
+                student_id: proposal.student_id,
+                deadline: checkTask.deadline,
+            }, { transaction: t });
         });
 
         // this will send out the nda email

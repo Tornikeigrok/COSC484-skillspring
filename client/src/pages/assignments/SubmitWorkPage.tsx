@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button, Field, Textarea } from '../../components/ui';
 import { Icon } from '../business-tasks/components/Icon';
@@ -40,6 +41,8 @@ export default function SubmitWorkPage() {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  // set when the scan rejects or holds the zip, cleared only by removing the file
+  const [flagged, setFlagged] = useState(false);
 
   function pickFile(picked: File | null) {
     setFile(picked);
@@ -49,10 +52,11 @@ export default function SubmitWorkPage() {
 
   function clearFile() {
     pickFile(null);
+    setFlagged(false);
     if (fileRef.current) fileRef.current.value = '';
   }
 
-  const { mutate: submitTask } = useSubmitTask(taskId);
+  const { mutate: submitTask, isPending: submitting } = useSubmitTask(taskId);
 
   const { register, handleSubmit, setValue } = useForm({
     resolver: zodResolver(submissionSchema),
@@ -61,9 +65,27 @@ export default function SubmitWorkPage() {
   const [openSubmission, setOpenSubmision] = useState(false);
   const submit = (data: SubmissionFormData) => {
     submitTask({ file: data.file, notes: data.notes},
-      { onSuccess: () => {
-        setOpenSubmision(true);
-      }});
+      {
+        onSuccess: (result) => {
+          if (result.zip_status === 'accepted') {
+            setOpenSubmision(true);
+          } else if (result.zip_status === 'rejected') {
+            setFlagged(true);
+            toast.error('Your submission was rejected', {
+              description: result.reasons.join(', '),
+            });
+          } else {
+            setFlagged(true);
+            toast.info('Your submission is being reviewed', {
+              description: 'Our checks flagged something for a manual look.',
+            });
+          }
+        },
+        // size and file-count limits come back as a 400
+        onError: (err) => {
+          toast.error(err.message);
+        },
+      });
   }
 
   // One submission per task: already submitted goes back to the task page.
@@ -90,7 +112,11 @@ export default function SubmitWorkPage() {
 
       <div className={styles.grid}>
         <form className={styles.card} onSubmit={handleSubmit(submit)} noValidate>
-          <Field label="Solution" id="solution" error={fileError}>
+          <Field
+            label="Solution"
+            id="solution"
+            error={fileError || (flagged ? 'This file was flagged. Remove it and attach a fixed version to submit again.' : '')}
+          >
             <div className={cx(styles.dropzone, file && !fileError && styles.filled)}>
               {/* invisible input covers the box, so click and native drag-and-drop both work */}
               <input 
@@ -148,7 +174,13 @@ export default function SubmitWorkPage() {
             <Link className={styles.cancel} to={`/assignment/${taskId}`}>
               Cancel
             </Link>
-            <Button type="submit" variant="dark" disabled={!confirmed} className={styles.submit}>
+            <Button
+              type="submit"
+              variant="dark"
+              disabled={!confirmed || !file || flagged}
+              busy={submitting}
+              className={styles.submit}
+            >
               Submit work
             </Button>
           </div>

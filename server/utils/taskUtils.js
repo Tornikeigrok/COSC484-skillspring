@@ -1,5 +1,6 @@
 const { BadRequestError } = require("./httpExceptions");
-const { TASK_TYPE, TASK_DIFFICULTY, TASK_UPLOAD_DIR } = require('../constants/taskConstants');
+const { TASK_TYPE, TASK_DIFFICULTY, TASK_UPLOAD_DIR, MAX_FILE_SIZE } = require('../constants/taskConstants');
+const AdmZip = require('adm-zip');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs/promises');
@@ -64,6 +65,23 @@ function checkFileExists(file) {
 }
 
 
+// Rejects archives that are not valid zips or that hold a file over the per-file limit
+function checkZipContents(file) {
+    let entries;
+    try {
+        entries = new AdmZip(file.buffer).getEntries();
+    } catch (err) {
+        throw new BadRequestError('File is not a valid zip');
+    }
+
+    for (const entry of entries) {
+        if (entry.isDirectory) continue;
+        if (entry.header.size > MAX_FILE_SIZE) {
+           throw new BadRequestError(`${entry.entryName} is over 10 MB`);
+        }
+    }
+}
+
 const MAX_TASK_ID = 2147483647; // largest value the integer id column can hold
 
 // Ids arrive as strings in the URL
@@ -107,6 +125,7 @@ module.exports = {
     checkDeadline,
     checkDifficulty,
     checkFileExists,
+    checkZipContents,
     parseTaskId,
     checkNotes,
     saveZip,

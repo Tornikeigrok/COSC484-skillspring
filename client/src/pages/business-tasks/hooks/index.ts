@@ -141,6 +141,27 @@ export function useSendNda() {
     });
 }
 
+/**
+ * Owner closes a task nobody is working on (PATCH /api/tasks/:id/status).
+ * The server also rejects the task's pending proposals, so those lists are refetched too.
+ */
+export function useCloseTask() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (id: string | number) =>
+            apiRequest<{ id: number; status: string }>(`/api/tasks/${id}/status`, 'PATCH', { status: 'closed' }),
+        onSuccess: (_data, id) => {
+            toast.success('Task closed');
+            queryClient.invalidateQueries({ queryKey: ['company-tasks'] });
+            queryClient.invalidateQueries({ queryKey: ['proposals'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/company/task-assets', String(id)] });
+        },
+        onError: (err) => {
+            toast.error(err.message || "Couldn't close the task");
+        },
+    });
+}
+
 export const REVIEW_VERDICTS = ['accept', 'reject', 'request_changes'] as const;
 export type ReviewVerdict = (typeof REVIEW_VERDICTS)[number];
 

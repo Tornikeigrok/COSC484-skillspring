@@ -1,0 +1,9 @@
+const RATING_MIN = 1;
+const RATING_MAX = 5;
+const MAX_RATING_COMMENT_LENGTH = 1000;
+
+module.exports = {
+    RATING_MIN,
+    RATING_MAX,
+    MAX_RATING_COMMENT_LENGTH,
+}

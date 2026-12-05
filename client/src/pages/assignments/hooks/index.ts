@@ -87,10 +87,17 @@ function SubmitTask(body: Submit) {
     return form;
 }
 
+// The server answers 201 even when the scan rejects the zip, zip_status says what happened
+export interface SubmitResult {
+    id: number;
+    zip_status: 'accepted' | 'rejected' | 'pending';
+    reasons: string[];
+}
+
 export function useSubmitTask(id: string | undefined) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (body: Submit) => apiRequest(`/api/tasks/${id}/submit`, 'POST', SubmitTask(body)),
+        mutationFn: (body: Submit) => apiRequest<SubmitResult>(`/api/tasks/${id}/submit`, 'POST', SubmitTask(body)),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['display-my-work'] });
             queryClient.invalidateQueries({ queryKey: ['my-proposals-student'] });

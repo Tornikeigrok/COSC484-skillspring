@@ -10,6 +10,7 @@ import { Svg } from '@/pages/discover/components/Svg';
 import { ICONS, tint } from '@/pages/discover/constants/discover';
 import discover from '@/pages/discover/DiscoverPage.module.css';
 import { matches } from '@/pages/business-tasks/constants/posted-tasks';
+import { entryTab, manageTaskUrl } from '@/pages/business-tasks/constants/manage-task';
 import { useFetchAllTasks } from '@/pages/business-tasks/hooks';
 import {
   COMPANY_OVERVIEW_STATS,
@@ -95,7 +96,7 @@ export function CompanyOverview({
         ) : recent.length ? (
           <ul className={discover.list}>
             {recent.map((task) => {
-              const href = `/business/tasks/${task.id}/proposals`;
+              const href = manageTaskUrl(task.id, entryTab(task.status));
               return (
                 <li key={task.id} className={discover.row}>
                   <CompanyLogo

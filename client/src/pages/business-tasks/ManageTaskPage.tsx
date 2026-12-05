@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { toast } from 'sonner';
 import { fullName } from '../../lib/types';
@@ -18,7 +18,7 @@ import { STATUS_LABELS } from '../../constants/status';
 import { DIFFICULTY_LABELS, TASK_TYPE_LABELS } from '../../constants/tasks';
 import menu from '@/ui/radix-dropdown.module.css';
 import { statusTone } from './constants/posted-tasks';
-import { PATHS, TABS } from './constants/manage-task';
+import { PATHS, TABS, isTab, manageTaskUrl } from './constants/manage-task';
 import type { Tab } from './constants/manage-task';
 import { formatDateTime } from './utils/format-date-time';
 import { cx } from '../../utils/cx';
@@ -36,12 +36,15 @@ import { LEVELS, REVIEW_SCORES, VERDICT_DISPLAY } from './constants/review';
 import review from './ReviewStudentWork.module.css';
 
 export default function ManageTaskPage() {
-  const { id } = useParams();
+  const { id, tab: tabParam } = useParams();
+  const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   
   const { data: allTasks, isPending, isError, error, refetch } = useFetchAllTasks();
   const { data: details, isPending: assetPending } = useTaskDetails(id);
-  const [tab, setTab] = useState<Tab>('proposals');
+  // an unknown tab in the URL falls back to proposals
+  const tab: Tab = isTab(tabParam) ? tabParam : 'proposals';
+  const setTab = (next: Tab) => navigate(manageTaskUrl(id ?? '', next));
   const [closeOpen, setCloseOpen] = useState(false);
   const task = allTasks?.find((t) => String(t.id) === id);
   const asset = details?.task_assets?.TaskAsset;

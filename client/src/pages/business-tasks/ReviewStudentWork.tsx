@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Field, FieldError, Textarea } from '../../components/ui';
 import { Icon } from './components/Icon';
-import { PATHS } from './constants/manage-task';
+import { PATHS, manageTaskUrl } from './constants/manage-task';
 import { LEVELS } from './constants/review';
 import { cx } from '../../utils/cx';
 import layout from '../assignments/SubmitWorkPage.module.css';
@@ -69,7 +69,8 @@ const CHECK_ICON = 'M20 6 9 17l-5-5';
 
 export default function ReviewStudentWork() {
   const { taskId } = useParams();
-  const back = `/business/tasks/${taskId}/proposals`;
+  // opened from the Submission tab, so go back there
+  const back = manageTaskUrl(taskId ?? '', 'submission');
 
   const url = new URLSearchParams(window.location.search);
 

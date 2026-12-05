@@ -121,7 +121,8 @@ export default function App() {
                 <Route path="/business/tasks" element={<BusinessTasksPage />} />
                 <Route path="/business/tasks/new" element={<CreateTaskPage />} />
                 <Route path="/business/tasks/:id/revise" element={<ReviseTaskPage />} />
-                <Route path="/business/tasks/:id/proposals" element={<ManageTaskPage />} />
+                {/* :tab is proposals, assignment, submission or review */}
+                <Route path="/business/tasks/:id/:tab" element={<ManageTaskPage />} />
                 <Route path="/business/tasks/review/:taskId" element={<ReviewStudentWork />} />
               </Route>
             </Route>

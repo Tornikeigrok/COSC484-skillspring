@@ -1,4 +1,4 @@
-import { ICONS } from './posted-tasks';
+import { ICONS, matches } from './posted-tasks';
 
 export const PATHS = {
   ...ICONS,
@@ -20,3 +20,14 @@ export const TABS = {
 } as const;
 
 export type Tab = keyof typeof TABS;
+
+export const isTab = (value: string | undefined): value is Tab =>
+  value !== undefined && Object.hasOwn(TABS, value);
+
+// The open tab lives in the URL so refresh, Back and links keep it
+export const manageTaskUrl = (id: number | string, tab: Tab = 'proposals') =>
+  `/business/tasks/${id}/${tab}`;
+
+// Tasks waiting on the company's review open straight on the submission
+export const entryTab = (status: string): Tab =>
+  matches('review', status) ? 'submission' : 'proposals';

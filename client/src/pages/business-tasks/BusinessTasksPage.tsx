@@ -10,6 +10,7 @@ import { Icon } from './components/Icon';
 import RejectionNotice from './components/rejected-task-note';
 import styles from './BusinessTasksPage.module.css';
 import { FILTERS, ICONS, SORTS, matches, statusTone } from './constants/posted-tasks';
+import { entryTab, manageTaskUrl } from './constants/manage-task';
 import type { Filter, Sort } from './constants/posted-tasks';
 import { useFetchAllTasks } from './hooks';
 import type { CompanyTask } from './hooks';
@@ -39,7 +40,7 @@ function downloadCsv(tasks: CompanyTask[]) {
 }
 
 const taskId = (task: CompanyTask) => `T-${task.id}`;
-const taskUrl = (task: CompanyTask) => `/business/tasks/${task.id}/proposals`;
+const taskUrl = (task: CompanyTask) => manageTaskUrl(task.id, entryTab(task.status));
 const plural = (n: number, word: string) => `${n || 'No'} ${word}${n === 1 ? '' : 's'}`;
 const titles = (tasks: CompanyTask[]) =>
   tasks.slice(0, 3).map((task) => task.title).join(', ') + (tasks.length > 3 ? '…' : '');

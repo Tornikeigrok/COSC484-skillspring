@@ -52,7 +52,7 @@ app.use((err, req, res, next) => {
     // Multer errors (file too large etc.) are client mistakes
     const status = err.status || (err.name === 'MulterError' ? 400 : 500);
     if (status === 500) console.error(err);
-    res.status(status).json({ message: status === 500 ? 'Internal server error' : err.message });
+    res.status(status).json({ message: status === 500 ? 'Something went wrong on our end. Please try again in a few seconds.' : err.message });
 });
 
 module.exports = app;

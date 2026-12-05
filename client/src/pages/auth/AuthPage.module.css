@@ -261,3 +261,29 @@
     gap: 14px;
   }
 }
+
+/* Password visibility*/
+.passwordWrap {
+  position: relative;
+}
+
+.passwordInput {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.eyeButton {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.eyeButton svg {
+  width: 20px;
+  height: 20px;
+}

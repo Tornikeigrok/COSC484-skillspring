@@ -23,6 +23,7 @@ import styles from './AuthPage.module.css';
 export default function AuthPage({ register = false, studentNda = false }: { register?: boolean, studentNda?: boolean }) {
   const [params] = useSearchParams();
   const [role, setRole] = useState<Role>(params.get('role') === 'company' ? 'company' : 'student');
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   // Company registration part
@@ -103,6 +104,7 @@ export default function AuthPage({ register = false, studentNda = false }: { reg
       : company
         ? companyRegister(name)
         : studentRegister(name);
+
   // company errors are a superset of the other two, so one type covers every field
   const errors = (!register ? loginErrors : company ? companyRegErrors : studentRegErrors) as FieldErrors<RegisterCompanyFormData>;
   const mutation = !register
@@ -132,9 +134,11 @@ export default function AuthPage({ register = false, studentNda = false }: { reg
             ))}
           </ol>
         </div>
+
         <p className={cx(styles.asideFooter, styles.hideOnMobile)}>
           © {new Date().getFullYear()} SkillSpring
         </p>
+
       </aside>
       <main className={styles.main}>
         <div className={styles.panel}>
@@ -147,6 +151,7 @@ export default function AuthPage({ register = false, studentNda = false }: { reg
               ? 'Create your account and take the next step.'
               : 'Log in to keep your work moving.'}
           </p>
+
           <fieldset className={styles.roles}>
             <legend className={styles.srOnly}>Account type</legend>
             {!studentNda && ROLES.map((r) => (
@@ -162,6 +167,7 @@ export default function AuthPage({ register = false, studentNda = false }: { reg
               </label>
             ))}
           </fieldset>
+
           {/* GitHub sign-in is student-only (rejected by server otherwise)*/}
           {!register && role === 'student' && (
             <>
@@ -176,6 +182,7 @@ export default function AuthPage({ register = false, studentNda = false }: { reg
               </div>
             </>
           )}
+
           <form
             onSubmit={onSubmit}
             // a new keystroke clears the last server error
@@ -193,31 +200,62 @@ export default function AuthPage({ register = false, studentNda = false }: { reg
                 </Field>
               </div>
             )}
+
             {company && (
               <Field label="Company name" id="company_name" error={errors.companyName?.message}>
                 <Input {...companyRegister('companyName')} id="company_name" autoComplete="organization" />
               </Field>
             )}
+
             <Field label="Email address" id="email" error={errors.email?.message}>
               <Input {...field('email')} id="email" type="email" autoComplete="email" />
             </Field>
+
             <Field
               label="Password"
               id="password"
               error={errors.password?.message}
             >
-              <Input
-                {...field('password')}
-                id="password"
-                type="password"
-                autoComplete={register ? 'new-password' : 'current-password'}
-              />
+              <div className={styles.passwordWrap}>
+                <Input
+                  {...field('password')}
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={register ? 'new-password' : 'current-password'}
+                  className={styles.passwordInput}
+                />
+                <button
+                  type="button"
+                  className={styles.eyeButton}
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    //password visible
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg> ) : (
+                    //password  notvisible
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </Field>
+
             <FieldError message={mutation.error?.message} />
+
             <Button type="submit" busy={mutation.isPending}>
               {mutation.isPending ? (register ? 'Creating account...' : 'Logging in...') : register ? 'Create account' : 'Log in'} <span aria-hidden="true">→</span>
             </Button>
           </form>
+
+
           {!studentNda && (
           <p className={styles.switch}>
             {register ? 'Already have an account?' : 'New to SkillSpring?'}{' '}

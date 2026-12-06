@@ -11,7 +11,7 @@ export const REVIEW_SCORES = [
   ['functionality', 'Functionality'],
   ['quality', 'Code quality'],
   ['documentation', 'Documentation'],
-  ['communication', 'Communication'],
+  ['communication', 'Explanation'],
 ] as const;
 
 export const VERDICT_DISPLAY = {

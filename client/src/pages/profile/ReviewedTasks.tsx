@@ -4,10 +4,10 @@ import styles from './ReviewedTasks.module.css';
 
 // Order = radar axes clockwise from the top.
 const METRICS = [
-  ['quality', 'Code quality'],
-  ['functionality', 'Functionality'],
-  ['documentation', 'Documentation'],
-  ['communication', 'Communication'],
+  ['quality', 'Code quality', 'Q'],
+  ['functionality', 'Functionality', 'F'],
+  ['documentation', 'Documentation', 'D'],
+  ['communication', 'Explanation', 'E'],
 ] as const;
 
 const VERDICT: Record<number, string> = { 1: 'Weak', 2: 'Fair', 3: 'Solid', 4: 'Strong', 5: 'Excellent' };
@@ -190,9 +190,11 @@ function Radar({ scores }: { scores: number[] }) {
       {AXES.map(([x, y], i) => (
         <circle key={i} className={styles.vertex} r={3} cx={C + x * R * (scores[i] / 5)} cy={C + y * R * (scores[i] / 5)} />
       ))}
-      {['Q', 'F', 'D', 'C'].map((letter, i) => (
-        <text key={letter} className={styles.axis} x={C + AXES[i][0] * (R + 9)} y={C + AXES[i][1] * (R + 9)}>
-          {letter}
+      {METRICS.map(([key, label, short], i) => (
+        <text key={key} className={styles.axis} x={C + AXES[i][0] * (R + 9)} y={C + AXES[i][1] * (R + 9)}>
+          {/* full name on hover */}
+          <title>{label}</title>
+          {short}
         </text>
       ))}
     </svg>

@@ -23,7 +23,8 @@ const CRITERIA = [
   ['functionality', 'Functionality', 'Runs as described and meets the requirements.'],
   ['code_quality', 'Code quality', 'Readable, organized, sensible conventions.'],
   ['documentation', 'Documentation', 'README and notes make setup easy.'],
-  ['communication', 'Communication', 'Responsive and clear throughout.'],
+  // key stays 'communication' to match the server; there's no messaging, so it rates the student's writing
+  ['communication', 'Explanation', 'Explains their approach and work clearly in the proposal and notes.'],
 ] as const;
 
 const VERIFIED = [

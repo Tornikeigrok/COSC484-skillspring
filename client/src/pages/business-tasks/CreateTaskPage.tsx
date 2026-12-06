@@ -17,6 +17,7 @@ import { FORM_ICONS, TITLE_MAX, TOOLBAR, TYPE_ICONS } from './constants/create-t
 import { formatSize } from './utils/format-size';
 import { applyTool, runHistory } from './utils/markdown-editor';
 import { useFetchCompanyProfile } from '../home/hooks/use-profile';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/ui/radix-modal';
 
 
 
@@ -76,7 +77,11 @@ export default function CreateTaskPage({ revise }: { revise?: CompanyTask }) {
     if (fileRef.current) fileRef.current.value = '';
   }
 
+  // A valid form waits here until the company confirms, since a posted task can't be edited
+  const [toConfirm, setToConfirm] = useState<CreateTaskFormData | null>(null);
+
   const submitTask = (data: CreateTaskFormData) => {
+    setToConfirm(null);
     const task = {
       taskTitle: data.title,
       taskDesc: data.description,
@@ -145,7 +150,25 @@ export default function CreateTaskPage({ revise }: { revise?: CompanyTask }) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(submitTask)} noValidate>
+      <Dialog open={toConfirm !== null} onOpenChange={(open) => !open && setToConfirm(null)}>
+        <DialogContent>
+          <DialogTitle>{revise ? 'Resubmit this task?' : 'Post this task?'}</DialogTitle>
+          <DialogDescription>
+            Double-check the details and starter files, and make sure they contain no secrets or
+            credentials. A task can't be edited once it's posted.
+          </DialogDescription>
+          <div className={styles.confirmFooter}>
+            <DialogClose asChild>
+              <Button variant="secondary">Go back</Button>
+            </DialogClose>
+            <Button variant="dark" onClick={() => toConfirm && submitTask(toConfirm)}>
+              {revise ? 'Resubmit task' : 'Post task'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <form onSubmit={handleSubmit(setToConfirm)} noValidate>
         {/* a disabled fieldset natively disables every input and button inside it */}
         <fieldset disabled={locked} className={styles.lock}>
         <div className={styles.grid}>

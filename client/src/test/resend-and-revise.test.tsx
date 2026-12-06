@@ -238,6 +238,9 @@ test('resubmitting sends the SAME task id with the edited fields and the new zip
   await user.type(title, 'Bakery landing page v2');
   await user.upload(screen.getByLabelText(/Starter files/), realZip());
   await user.click(screen.getByRole('button', { name: 'Resubmit for review' }));
+  // nothing is sent until the confirmation popup is accepted
+  expect(calls.some((c) => c.key.startsWith('POST'))).toBe(false);
+  await user.click(await screen.findByRole('button', { name: 'Resubmit task' }));
 
   expect(await screen.findByRole('heading', { name: 'Task list' })).toBeInTheDocument();
   const posts = calls.filter((c) => c.key.startsWith('POST'));
@@ -262,6 +265,7 @@ test('a server error is shown to the user and the form stays open', async () => 
 
   await user.upload(await screen.findByLabelText(/Starter files/), realZip());
   await user.click(screen.getByRole('button', { name: 'Resubmit for review' }));
+  await user.click(await screen.findByRole('button', { name: 'Resubmit task' }));
 
   await waitFor(() => expect(errorSpy).toHaveBeenCalledWith('Too many tasks posted, try again later'));
   expect(screen.getByRole('heading', { name: 'Revise your task' })).toBeInTheDocument();

@@ -25,7 +25,7 @@ const GROUPS: { key: FilterKey; title: string; options: (readonly [string, strin
   },
   {
     key: 'tech',
-    title: 'Technology keywords',
+    title: 'Keywords',
     options: TECHNOLOGIES.map((t) => [t, t] as const),
   },
 ];

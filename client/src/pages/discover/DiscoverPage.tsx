@@ -31,7 +31,8 @@ export default function DiscoverPage() {
   const [params, setParams] = useSearchParams();
   const [error, setError] = useState<string>();
   const searchRef = useRef<HTMLInputElement>(null);
-  const [asideOpen, setAsideOpen] = useState(true);
+  // open by default only when there's room for a right-hand column
+  const [asideOpen, setAsideOpen] = useState(() => window.matchMedia('(min-width: 1200px)').matches);
 
   const q = params.get(PARAM.q) || '';
   const filters = Object.fromEntries(
@@ -164,34 +165,37 @@ export default function DiscoverPage() {
               ))}
             </div>
 
-            <Dropdown>
-              <DropdownTrigger className={styles.sort} aria-label="Sort tasks">
-                <span>
-                  <span>{TASK_SORTS[sort]}</span>
-                </span>
-              </DropdownTrigger>
-              <DropdownMenu align="end" className={styles.sortMenu}>
-                <DropdownRadioGroup value={sort} onValueChange={(v) => update(PARAM.sort, v)}>
-                  {Object.entries(TASK_SORTS).map(([value, label]) => (
-                    <DropdownRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownRadioItem>
-                  ))}
-                </DropdownRadioGroup>
-              </DropdownMenu>
-            </Dropdown>
+            <div className={styles.toolbarActions}>
+              <Dropdown>
+                <DropdownTrigger className={styles.sort} aria-label="Sort tasks">
+                  <span>
+                    <span>Sort</span>
+                  </span>
+                </DropdownTrigger>
+                <DropdownMenu align="end" className={styles.sortMenu}>
+                  <DropdownRadioGroup value={sort} onValueChange={(v) => update(PARAM.sort, v)}>
+                    {Object.entries(TASK_SORTS).map(([value, label]) => (
+                      <DropdownRadioItem key={value} value={value}>
+                        {label}
+                      </DropdownRadioItem>
+                    ))}
+                  </DropdownRadioGroup>
+                </DropdownMenu>
+              </Dropdown>
 
-            <button
-              type="button"
-              className={cx(styles.asideToggle, asideOpen && styles.asideToggleActive)}
-              aria-expanded={asideOpen}
-              aria-controls={ASIDE_ID}
-              aria-label={asideOpen ? 'Hide side panel' : 'Show side panel'}
-              title={asideOpen ? 'Hide side panel' : 'Show side panel'}
-              onClick={() => setAsideOpen(!asideOpen)}
-            >
-              <Svg d={ICONS.menu} size={18} />
-            </button>
+              <button
+                type="button"
+                className={cx(styles.asideToggle, asideOpen && styles.asideToggleActive)}
+                aria-expanded={asideOpen}
+                aria-controls={ASIDE_ID}
+                aria-label={asideOpen ? 'Hide For you panel' : 'Show For you panel'}
+                title={asideOpen ? 'Hide side panel' : 'Show side panel'}
+                onClick={() => setAsideOpen(!asideOpen)}
+              >
+                <Svg d={ICONS.menu} size={18} />
+                <span className={styles.asideLabel}>For you</span>
+              </button>
+            </div>
           </div>
 
           {isPending ? (

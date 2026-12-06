@@ -306,6 +306,12 @@
   gap: 4px;
 }
 
+.toolbarActions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
 .tab {
   display: inline-flex;
   align-items: center;
@@ -369,8 +375,11 @@
 .asideToggle {
   display: grid;
   place-items: center;
-  width: 40px;
+  grid-auto-flow: column;
+  gap: 6px;
+  padding-inline: 12px;
   height: 40px;
+  font-size: 13px;
   border: 1px solid var(--color-line);
   border-radius: 10px;
   background-color: var(--color-surface);
@@ -910,8 +919,10 @@
   .filters {
     position: static;
   }
-  
+
+  /* no room for a right column: the panel becomes a row above the tasks */
   .aside {
+    order: -1;
     grid-column: 1 / -1;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     align-items: start;
@@ -921,6 +932,11 @@
 @media (width < 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* phones: the For you button shows only its icon */
+  .asideLabel {
+    display: none;
   }
 
   .filters {

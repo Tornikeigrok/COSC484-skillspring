@@ -106,7 +106,8 @@ export default function SubmitWorkPage() {
       <header className={styles.header}>
         <h1 className={styles.title}>Submit your work</h1>
         <p className={styles.subtitle}>
-          Upload your finished solution. You can only submit once, so double-check it first.
+          Upload your finished solution. Double-check it first, since a submission can't be changed
+          once it's sent.
         </p>
       </header>
 
@@ -167,7 +168,8 @@ export default function SubmitWorkPage() {
               checked={confirmed}
               onChange={(e) => setConfirmed(e.target.checked)}
             />
-            I confirm this is my own work and contains no secrets or credentials.
+            I've double-checked my work. It's my own, contains no secrets or credentials, and can't
+            be changed after I submit.
           </label>
 
           <div className={styles.footer}>

@@ -37,6 +37,7 @@ import {
 } from './constants/proposal-form';
 import type { HourPick } from './constants/proposal-form';
 import { useSendProposal } from './hooks';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/ui/radix-modal';
 import { toast } from 'sonner';
 
 
@@ -65,8 +66,11 @@ export default function ProposalFormPage() {
   const messageField = register('message');
 
   const { mutate: sendProposal, isPending: sending, error: sendError } = useSendProposal();
+  // A valid form waits here until the student confirms, since a sent proposal can't be edited
+  const [toConfirm, setToConfirm] = useState<ProposalFormData | null>(null);
   const submit = (data: ProposalFormData) => {
     if (!id) return;
+    setToConfirm(null);
     sendProposal({
       taskId: id,
       approach: data.message,
@@ -86,7 +90,23 @@ export default function ProposalFormPage() {
 
   return (
     <div className={styles.page}>
-      <form className={styles.form} noValidate onSubmit={handleSubmit(submit)}>
+      <Dialog open={toConfirm !== null} onOpenChange={(open) => !open && setToConfirm(null)}>
+        <DialogContent>
+          <DialogTitle>Send this proposal?</DialogTitle>
+          <DialogDescription>
+            Double-check your approach, estimated time, and questions. You can't edit a proposal
+            once it's sent.
+          </DialogDescription>
+          <div className={styles.confirmFooter}>
+            <DialogClose asChild>
+              <Button variant="secondary">Go back</Button>
+            </DialogClose>
+            <Button onClick={() => toConfirm && submit(toConfirm)}>Send proposal</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <form className={styles.form} noValidate onSubmit={handleSubmit(setToConfirm)}>
         <header>
           <Link className={styles.back} to="/tasks">
             <svg {...ICON} width={16} height={16}>

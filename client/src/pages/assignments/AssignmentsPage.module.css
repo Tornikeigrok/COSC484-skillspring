@@ -129,8 +129,9 @@ a.row:focus-visible {
   font-weight: 500;
 }
 
+/* task · student · status · latest date */
 .row.submissionRow {
-  grid-template-columns: minmax(0, 1fr) 200px 100px;
+  grid-template-columns: minmax(0, 1fr) 180px 150px 100px;
 }
 
 @media (max-width: 640px) {

@@ -251,7 +251,7 @@ export default function ManageTaskPage() {
                         </div>
                         <div>
                           <dt>Questions</dt>
-                          <dd>{active.questions?.length ?? 0}</dd>
+                          <dd>{active.questions ? 'Included' : 'None'}</dd>
                         </div>
                       </dl>
 
@@ -260,14 +260,10 @@ export default function ManageTaskPage() {
                         <p className={styles.approach}>{active.approach}</p>
                       </section>
 
-                      {active.questions?.length > 0 && (
+                      {active.questions && (
                         <section className={styles.detailSection}>
                           <h4>Questions</h4>
-                          <ol className={styles.questions}>
-                            {active.questions.map((q) => (
-                              <li key={q}>{q}</li>
-                            ))}
-                          </ol>
+                          <p className={styles.approach}>{active.questions}</p>
                         </section>
                       )}
                       <footer className={styles.detailActions}>

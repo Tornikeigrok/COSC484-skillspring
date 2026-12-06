@@ -362,37 +362,6 @@
   white-space: pre-wrap;
 }
 
-.questions {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  counter-reset: q;
-  list-style: none;
-}
-
-.questions li {
-  display: flex;
-  gap: 10px;
-  font-size: 14px;
-  line-height: 1.5;
-  counter-increment: q;
-}
-
-.questions li::before {
-  content: counter(q);
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  background-color: var(--color-brand-soft);
-  color: var(--color-brand);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 /* Submission tab */
 .submissions {
   display: grid;

@@ -111,7 +111,8 @@ interface Proposals {
     student_id: number;
     approach: string;
     proposed_hours: number;
-    questions: string[];
+    // one block of text from the proposal form, null when the student asked nothing
+    questions: string | null;
     status: string;
     nda_signed: boolean;
     created_at: string;

@@ -64,6 +64,7 @@ export default function ProposalFormPage() {
       : undefined,
   });
   const messageField = register('message');
+  const questionsField = register('questions');
 
   const { mutate: sendProposal, isPending: sending, error: sendError } = useSendProposal();
   // A valid form waits here until the student confirms, since a sent proposal can't be edited
@@ -201,12 +202,15 @@ export default function ProposalFormPage() {
 
         <Field label="Questions (optional)" id="questions">
           <Textarea
+            {...questionsField}
             id="questions"
-            name="questions"
             rows={4}
             maxLength={QUESTIONS_MAX}
             placeholder="Any questions for the company?"
-            onChange={(e) => setQuestionsLength(e.target.value.length)}
+            onChange={(e) => {
+              questionsField.onChange(e);
+              setQuestionsLength(e.target.value.length);
+            }}
           />
           <span className={styles.count} aria-live="polite">
             {questionsLength.toLocaleString()} / {QUESTIONS_MAX.toLocaleString()}

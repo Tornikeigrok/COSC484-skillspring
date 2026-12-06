@@ -6,8 +6,9 @@ import { useTaskSubmissions } from './hooks';
 import { cx } from '../../utils/cx';
 import styles from './AssignmentsPage.module.css';
 
-// Only tasks a student is working on (or finished) can have submissions
-const WITH_WORK = ['in_progress', 'submitted', 'completed'];
+// Only tasks a student is working on (or finished) can have submissions.
+// Rejecting work closes the task, so closed tasks can have submissions too.
+const WITH_WORK = ['in_progress', 'submitted', 'completed', 'closed'];
 
 export default function CompanySubmissionsPage() {
   const tasks = useFetchAllTasks();

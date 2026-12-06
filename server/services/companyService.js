@@ -205,7 +205,12 @@ module.exports = {
 
         const tasks = await Task.findAll({
             where: { company_id: company.id },
-            attributes: ['id', 'title', 'description', 'difficulty', 'estimated_hours', 'deadline', 'status', 'task_type', 'created_at', 'rejected_reason'],
+            attributes: [
+                'id', 'title', 'description', 'difficulty', 'estimated_hours', 'deadline',
+                'status', 'task_type', 'created_at', 'rejected_reason',
+                
+                [sequelize.literal(`(SELECT COUNT(*)::int FROM proposals AS p WHERE p.task_id = "Task".id AND p.status = 'pending')`), 'proposal_count'],
+            ],
             order: [['created_at', 'DESC'], ['id', 'DESC']],
         });
 

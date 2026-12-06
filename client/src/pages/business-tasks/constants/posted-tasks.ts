@@ -7,7 +7,8 @@ export const FILTERS = {
     label: 'Assigned',
     statuses: ['assigned', 'awaiting_agreement', 'in_progress', 'changes_requested'],
   },
-  review: { label: 'In review', statuses: ['submitted', 'in_review'] },
+  // in_review on the server means the posted task's files are still being checked, not student work
+  review: { label: 'In review', statuses: ['submitted'] },
   closed: { label: 'Completed', statuses: ['completed', 'closed', 'cancelled'] },
 } as const;
 

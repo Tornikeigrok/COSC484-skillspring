@@ -5,7 +5,10 @@ export const STATUS_LABELS: Record<string, string> = {
   cancelled: 'Cancelled',
   awaiting_agreement: 'Agreement required',
   in_progress: 'In progress',
-  in_review: 'In review',
+  // the server's automated check of a newly posted task's files
+  in_review: 'Checking files',
+  escalated: 'Under manual review',
+  rejected: 'Rejected',
   submitted: 'Awaiting review',
   changes_requested: 'Changes requested',
   validation_failed: 'Archive checks failed',

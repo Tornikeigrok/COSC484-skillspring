@@ -1,8 +1,8 @@
 export const STUDENT_LINKS: [string, string][] = [
   ['/student', 'Home'],
   ['/tasks', 'Discover'],
-  ['/assignments', 'Assignments'],
   ['/student/proposals', 'Proposals'],
+  ['/assignments', 'Assignments'],
   ['/profile', 'Profile'],
 ];
 export const BUSINESS_LINKS: [string, string][] = [

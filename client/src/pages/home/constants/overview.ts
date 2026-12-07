@@ -12,8 +12,8 @@ export type StudentOverviewTab = keyof typeof STUDENT_OVERVIEW_TABS;
 
 // stat tiles under the hero, values are filled in by HomePage
 export const STUDENT_OVERVIEW_STATS = [
-  { key: 'active', label: 'Active projects', hint: 'In progress', to: '/assignments', icon: 'folder' },
   { key: 'proposals', label: 'Proposals sent', hint: 'Awaiting response', to: '/student/proposals', icon: 'send' },
+  { key: 'active', label: 'Active projects', hint: 'In progress', to: '/assignments', icon: 'folder' },
   { key: 'completed', label: 'Completed projects', hint: 'Verified experience', to: '/profile', icon: 'checkCircle' },
 ] as const;
 

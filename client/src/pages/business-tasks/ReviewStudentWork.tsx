@@ -52,7 +52,7 @@ const VERDICTS = [
   {
     value: 'reject',
     label: 'Reject',
-    hint: 'Decline the work. The task is not completed.',
+    hint: 'Decline the work. The task will be closed.',
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
     tone: styles.reject,
   },
